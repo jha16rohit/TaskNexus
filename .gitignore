@@ -44,3 +44,5 @@ frontend/public/**/private/
 *.ai
 *.zip
 *.7z
+
+/plan/
