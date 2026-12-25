@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+
+  /* Semantic color tokens — light theme defaults */
+  --color-canvas: #f6f7fa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #edf0f5;
+  --color-ink: #172033;
+  --color-muted: #536176;
+  --color-border: #dde3eb;
+  --color-control: #64748b;
+  --color-control-hover: #475569;
+  --color-accent: #2857d7;
+  --color-accent-hover: #2650c3;
+  --color-accent-soft: #e5ebfa;
+  --color-on-accent: #ffffff;
+  --color-success: #11764d;
+  --color-success-soft: #e2efea;
+  --color-warning: #965600;
+  --color-warning-soft: #f2ebe0;
+  --color-danger: #bd2d39;
+  --color-danger-hover: #a92b38;
+  --color-danger-soft: #f7e6e7;
+  --color-on-danger: #ffffff;
+  --color-focus: #2857d7;
+  --color-overlay: rgb(16 19 25 / 0.55);
+
+  /* Type ramp */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-title-sm: 1.25rem;
+  --text-title-sm--line-height: 1.75rem;
+  --text-title-sm--letter-spacing: -0.01em;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--letter-spacing: -0.01em;
+  --text-title-lg: 2rem;
+  --text-title-lg--line-height: 2.5rem;
+  --text-title-lg--letter-spacing: -0.02em;
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-display--letter-spacing: -0.025em;
+
+  /* Responsive breakpoints */
+  --breakpoint-sm: 30rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+  --breakpoint-2xl: 120rem;
+
+  /* Shape */
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-feature: 1rem;
+
+  /* Restrained elevation for overlays and drawers */
+  --shadow-popover: 0 12px 32px rgb(23 32 51 / 0.12), 0 2px 6px rgb(23 32 51 / 0.06);
+  --shadow-drawer: 0 24px 48px rgb(23 32 51 / 0.16), 0 2px 8px rgb(23 32 51 / 0.06);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-soft: cubic-bezier(0, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-panel: 240ms;
+  --duration-data: 320ms;
+  --animate-toast-in: toast-in var(--duration-panel) var(--ease-standard);
+}
+
+[data-theme='dark'] {
+  --color-canvas: #101319;
+  --color-surface: #181d26;
+  --color-surface-subtle: #202633;
+  --color-ink: #f2f4f8;
+  --color-muted: #a6b1c4;
+  --color-border: #333c4c;
+  --color-control: #7a879b;
+  --color-control-hover: #9aa7ba;
+  --color-accent: #8ba7ff;
+  --color-accent-hover: #97b0fe;
+  --color-accent-soft: #262e40;
+  --color-on-accent: #101319;
+  --color-success: #6dd6a0;
+  --color-success-soft: #223335;
+  --color-warning: #f4c879;
+  --color-warning-soft: #323230;
+  --color-danger: #ff9fa7;
+  --color-danger-hover: #fda9b1;
+  --color-danger-soft: #342d35;
+  --color-on-danger: #101319;
+  --color-focus: #8ba7ff;
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-drawer: 0 24px 48px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body, 0.875rem);
+    line-height: 1.375rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  dialog::backdrop {
+    background-color: var(--color-overlay);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

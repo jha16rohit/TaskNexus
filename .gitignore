@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build and tool output
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment and secrets
+.env
+.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# User media: private or unoptimized source files stay out of Git.
+# All frontend assets live inside frontend/; never create a root assets/ directory.
+frontend/src/assets/**/private/
+frontend/public/**/private/
+*.mp4
+*.mov
+*.webm
+*.psd
+*.ai
+*.zip
+*.7z
