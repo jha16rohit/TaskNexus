@@ -6,14 +6,16 @@ TaskNexus is a collaborative project execution and workflow management SaaS for 
 
 ## Status
 
-Phase 0 (repository and frontend initialization) and the first Phase A foundation task are complete.
+Phase 0 (repository and frontend initialization) and the first three Phase A tasks are complete.
 
 - [x] T01 — Inspect repository and establish tracking
 - [x] T02 — Initialize frontend toolchain
 - [x] T03 — Design foundation and media assessment
-- [ ] T04 — Responsive application shell and navigation (next, pending approval)
+- [x] T04 — Responsive application shell and navigation
+- [x] T05 — Typed mock domain and service adapter
+- [ ] T06 — Landing, auth and onboarding UI (next, pending approval)
 
-The frontend toolchain and design foundation are in place: the `/` route currently renders the T03 design-system preview with light/dark tokens, typography, spacing, shared primitives and feedback patterns. The responsive application shell begins in T04, mock data in T05 and product screens after that. No backend has been started.
+The frontend toolchain, design foundation, responsive application shell and typed mock data layer are in place. `/` redirects to `/overview`, which opens the shell with its sidebar/rail/mobile drawer, header, workspace and project navigation, breadcrumbs, persisted theme control, command/search overlay and visible mock-mode controls. The mock adapter supplies deterministic fixtures, role switching, persisted CRUD, reset and simulated latency/failure behind typed service contracts; product screens remain honest shell placeholders until T06/T07 consume the data. The T03 design-system preview remains reachable at `/design`. No backend has been started.
 
 The ordered roadmap is in `plan/task.md`, the live checklist is `plan/todo.md` and the full project state is recorded in `plan/memory.md`.
 
@@ -24,16 +26,16 @@ TaskNexus/
 ├── frontend/                  # React + TypeScript + Vite application
 │   ├── public/                # Direct public URL assets only (when required)
 │   ├── src/
-│   │   ├── app/               # Router, entry composition, T03 design-system preview
+│   │   ├── app/               # Router, data providers, shell/navigation, T03 design preview, data-mode notice
 │   │   ├── assets/            # Imported UI assets (images, logos, fonts, videos, illustrations)
-│   │   ├── components/        # Shared accessible UI primitives
-│   │   ├── features/          # Domain modules (auth, projects, tasks, etc.)
-│   │   ├── hooks/             # Shared React hooks (useToast)
-│   │   ├── lib/               # API client, query client, reusable utilities
-│   │   ├── mocks/             # Fixtures and mock adapters
-│   │   ├── stores/
+│   │   ├── components/        # Shared accessible UI primitives and theme controls
+│   │   ├── features/          # Domain modules (mock controls, session query hooks; auth/projects/tasks later)
+│   │   ├── hooks/             # Shared React hooks (useServices, useTheme, useToast)
+│   │   ├── lib/               # Query client/keys, data-mode boundary, calculations, access, dates, utilities
+│   │   ├── mocks/             # Deterministic fixtures, mock runtime/database and async service adapter
+│   │   ├── stores/            # Reserved for shared UI state if Zustand is justified
 │   │   ├── styles/            # Global styles and design tokens
-│   │   ├── types/             # Shared TypeScript types
+│   │   ├── types/             # Domain, service and env TypeScript contracts
 │   │   └── main.tsx
 │   ├── tests/                 # Vitest setup and automated tests
 │   ├── .env.example
@@ -44,7 +46,7 @@ TaskNexus/
 └── README.md
 ```
 
-Remaining empty architecture folders (`public/`, `src/assets/`, `src/features/`, `src/mocks/`, `src/stores/`) contain a `.gitkeep` so the approved structure is preserved in Git. All frontend-related assets stay inside `frontend/`: use `frontend/src/assets/` for imported UI assets and `frontend/public/` only when an asset specifically requires direct public URL access. Asset subfolders are not created in advance; required files are requested in `plan/asset-requests.md` and supplied by the user inside `frontend/`. Never create a root-level `assets/` directory. The backend will live in a separate root `backend/` directory with its own manifest only after Gate A approval.
+Only `frontend/public/`, `frontend/src/assets/` and `frontend/src/stores/` remain empty architecture placeholders with `.gitkeep`; `src/features/` and `src/mocks/` were populated in T05. All frontend-related assets stay inside `frontend/`: use `frontend/src/assets/` for imported UI assets and `frontend/public/` only when an asset specifically requires direct public URL access. Asset subfolders are not created in advance; required files are requested in `plan/asset-requests.md` and supplied by the user inside `frontend/`. Never create a root-level `assets/` directory. The backend will live in a separate root `backend/` directory with its own manifest only after Gate A approval.
 
 ## Technology stack
 
@@ -57,6 +59,7 @@ Remaining empty architecture folders (`public/`, `src/assets/`, `src/features/`,
 | Build tool | Vite | 8.4.6 |
 | React plugin | `@vitejs/plugin-react` | 6.4.0 |
 | Routing | React Router (`react-router-dom`) | 7.18.8 |
+| Server state / data | TanStack Query (`@tanstack/react-query`) | 5.108.9 |
 | Icons | Lucide React (`lucide-react`, ISC) | 1.96.0 |
 | Styling | Tailwind CSS + `@tailwindcss/vite` | 4.3.5 |
 | Linting | ESLint / `@eslint/js` / `typescript-eslint` | 10.17.0 / 10.0.1 / 8.77.0 |
@@ -68,7 +71,7 @@ TypeScript is pinned to the compatible `~6.0.3` line because `typescript-eslint`
 
 ### Planned for later tasks (not installed yet)
 
-- **Frontend data and interaction (T05+):** Zustand, TanStack Query, Axios, React Hook Form, Zod, dnd-kit, Chart.js.
+- **Frontend data and interaction (T06+):** Zustand only if shared UI state is justified, Axios for later API integration, React Hook Form, Zod, dnd-kit, Chart.js. T05 installed TanStack Query only; the mock controls stay local to their dialog and server-shaped data stays in the mock adapter/query cache, so Zustand was not needed.
 - **E2E testing (T16):** Playwright and the `test:e2e` script.
 - **Backend (T17+, only after Gate A):** Node.js, Express, TypeScript, PostgreSQL, Prisma, Socket.IO, Supertest, Docker Compose.
 
@@ -110,10 +113,15 @@ Run these from `frontend/`:
 
 ### Current frontend behavior
 
-- The Vite entry mounts a React Router provider with a single base route (`/`) that currently renders the T03 design-system preview inside `ToastProvider`. It is a review surface, not the product shell.
-- The preview lets you toggle light/dark themes; inspect the color tokens, type ramp, spacing, shape, breakpoints and motion policy; and exercise buttons, form controls, status indicators, cards, skeletons, dialogs and toasts.
-- Tailwind CSS v4 is loaded through `@tailwindcss/vite` and `@import 'tailwindcss'` in `src/styles/index.css`. Semantic tokens live in `@theme` (light defaults) with `[data-theme='dark']` overrides: colors, type ramp, breakpoints, radii, restrained shadows, focus rings and reduced-motion behavior. The preview theme toggle updates `data-theme` on `<html>`; the real app shell theme control arrives in T04.
-- Shared primitives live in `src/components/`: `Button`, `Field`, `Input`, `Select`, `StatusIndicator`, `Card`, `Skeleton`, `Dialog`, `ToastProvider` and `toast-context`. `useToast` lives in `src/hooks/`; `cn` and `getFieldDescribedBy` live in `src/lib/`.
+- `App` resolves `VITE_DATA_MODE` and wraps routes in `ThemeProvider`. In mock mode it composes `ToastProvider` and `DataProvider` (TanStack Query client + typed services context); in `api` or invalid mode it renders a clear `DataModeNotice` instead of the shell. The route map redirects `/` to `/overview` and provides workspace pages (`/overview`, `/my-work`, `/projects`, `/calendar`, `/team`, `/insights`, `/activity`, `/notifications`, `/settings`), project routes (`/projects/:projectId/{summary,board,list,timeline,activity}` with `/projects/:projectId` redirecting to `summary`), `/forbidden`, a catch-all not-found layout inside the shell, and the T03 preview at `/design`.
+- The responsive shell has an expanded `264px` sidebar at `lg+`, a `72px` icon rail at `md`–`lg`, and a native `<dialog>` mobile drawer below `md`. The sticky header carries the mobile menu trigger, responsive breadcrumbs, visible mock-mode control, search trigger (`Ctrl+K` / `Cmd+K`), Create button and notification link. Project routes add project view tabs and project context in the side navigation. Shell pages are intentionally honest preview scaffolds: project names are derived from the URL until T07 product views consume mock data.
+- **Typed mock domain and service adapter (T05):** `src/types/domain.ts` and `src/types/services.ts` define entities, role/priority/activity types, service contracts, request options and structured errors. Deterministic fixtures in `src/mocks/fixtures/` provide 10 users, 2 independent workspaces (`Northstar Studio`, `Cedar Field Co.`), 10 memberships spanning owner/admin/project manager/member/viewer, 7 projects, 35 default stages, 37 tasks with subtasks/dependencies, 23 time entries, and comments/attachments/notifications/activity/invitations. The async mock adapter (`src/mocks/`) supports session/workspace reads, project and task CRUD with version checks, validation, role/project permissions, workspace isolation, persistence in `localStorage` key `tasknexus.mock-db.v1`, deterministic reset, configurable latency (150 ms default), abortable calls and scheduled request/mutation failure simulation. Pure helpers in `src/lib/calculations.ts`, `access.ts`, `dateOnly.ts` and `defaultStages.ts` compute completion, health, blocked work, effort and weekly workload for tests and later screens.
+- **Data boundary and Query setup:** `resolveDataMode()` defaults blank/unset values to mock; mock mode creates a `QueryClient` with 30 s stale time, 5 min GC time, one retry for 5xx/retryable errors and no mutation retries. `api` mode renders an unavailable notice and `createServicesForMode('api')` throws `API_MODE_UNAVAILABLE` with zero network requests; unknown values show an invalid-mode notice. Axios and real API calls do not exist.
+- **Mock mode labeling and controls:** the header shows `Mock mode` (`Mock` compact label below 480 px) opening an accessible native dialog to switch identity across both demo workspaces/roles and reset fixtures with confirm/cancel. The workspace context card shows the active mock workspace, user and role (sidebar at `lg+`, mobile drawer below `md`); the shell notes that demo data is saved in this browser. Identity switches/resets update the session query, remove workspace-scoped queries and persist across reload.
+- Theme control is shared by the shell and `/design`: `light`, `dark` and `system` preferences persist in `localStorage` under `tasknexus.theme`, follow system color-scheme changes, and set `data-theme` on `<html>`. The Create button opens an honest shell-preview dialog rather than a nonfunctional creation flow.
+- The search/command overlay is an accessible native `<dialog>` combobox/listbox that filters workspace pages, project views, appearance commands and the design preview. It supports arrow keys, Enter, Escape, result count/empty state, active-option scrolling and the global `Ctrl/Cmd+K` shortcut.
+- Tailwind CSS v4 is loaded through `@tailwindcss/vite` and `@import 'tailwindcss'` in `src/styles/index.css`. Semantic tokens live in `@theme` (light defaults) with `[data-theme='dark']` overrides: colors, type ramp, breakpoints, radii, restrained shadows, focus rings, motion tokens and reduced-motion behavior.
+- Shared primitives live in `src/components/`: `Button`, `Field`, `Input`, `Select`, `StatusIndicator`, `Card`, `Skeleton`, `Dialog`, `ToastProvider`, `toast-context`, and the theme controls `ThemeProvider`, `ThemeSwitcher`, `theme-context`. `useServices`, `useTheme` and `useToast` live in `src/hooks/`; session hooks live in `src/features/session/`, mock controls in `src/features/mock/`, data providers in `src/app/providers/`, and shell modules in `src/app/shell/`.
 - Icons use Lucide React (ISC): 18px inline/control icons and 20px emphasis/navigation icons. Decorative icons are `aria-hidden`; icon-only buttons always carry an accessible label.
 - Brand direction: a two-tone text wordmark (`Task` in ink, `Nexus` in the accent) over the system sans stack, with a quiet neutral canvas and one cobalt accent. Native UI/CSS covers all foundation needs; no media files are required. The assessment and optional candidates are recorded in `plan/asset-requests.md`. `index.html` uses an empty data URI favicon placeholder to avoid a missing-icon request; a real favicon remains an optional brand asset.
 - `@` is aliased to `frontend/src` in both Vite/Vitest and TypeScript.
@@ -123,7 +131,7 @@ Run these from `frontend/`:
 
 | Variable | Values | Default in `.env.example` | Notes |
 | --- | --- | --- | --- |
-| `VITE_DATA_MODE` | `mock` \| `api` | `mock` | Build-time data-source switch reserved by the architecture. Phase A uses `mock`; the mock adapter boundary is implemented in T05 and `api` mode only after frontend approval and backend integration. |
+| `VITE_DATA_MODE` | `mock` \| `api` | `mock` | Build-time data-source switch. Empty/unset defaults to `mock`; Phase A uses the typed local mock adapter. `api` is reserved for later backend integration and currently shows a clear unavailable notice without making any network request. Unknown values show an invalid-mode notice. |
 
 `frontend/.env.example` contains no secrets. Local `.env` files are ignored by Git, while `.env.example` stays tracked.
 
@@ -135,16 +143,18 @@ TaskNexus follows a strict frontend-first sequence:
 2. Gate A (T16) requires explicit user approval of the frontend.
 3. Only then is the independent `backend/` package created (T17) and later connected.
 
-No backend folder, Express installation, database, Docker configuration, cloud service, real authentication or API calls exist in this repository. The frontend runs independently with `npm run dev`.
+The T05 mock adapter is browser-local demo infrastructure, not simulated server persistence: changes live under `tasknexus.mock-db.v1` in `localStorage`, reset restores the deterministic fixtures and default owner session, and no credentials or secrets are involved. No backend folder, Express installation, database, Docker configuration, cloud service, real authentication or API calls exist in this repository. The frontend runs independently with `npm run dev`.
 
 ## Testing and quality
 
 - `frontend/tests/setup.ts` registers `@testing-library/jest-dom` matchers and cleans up the DOM after each test.
-- `frontend/tests/smoke.test.tsx` verifies the base route renders the design-system preview.
-- `frontend/tests/design-system.test.tsx` covers loading buttons, field hint/error associations, selects, status icons, skeleton/card variants, toasts and dialog open/close behavior (native dialog methods are polyfilled in jsdom).
-- Current checks passing: lint, format check, typecheck, 8 tests across 2 files and production build.
+- `frontend/tests/smoke.test.tsx` (2 tests) verifies `/` redirects to the shell overview and `/design` still renders the design-system preview.
+- `frontend/tests/design-system.test.tsx` (7 tests) covers loading buttons, field hint/error associations, selects, status icons, skeleton/card variants, toasts and dialog open/close behavior (native dialog methods are polyfilled in jsdom).
+- `frontend/tests/shell.test.tsx` (9 tests) covers workspace/project navigation, active states and breadcrumbs, mobile drawer navigation, search overlay keyboard flow and appearance commands, theme persistence/system resolution, Create preview dialog and forbidden/not-found layouts.
+- **T05 tests (20 tests across 5 files):** `mock-domain.test.ts` (6) verifies fixture integrity/determinism, completion, project health states/reasons, blocked work, task effort and weekly workload against the fixtures; `mock-services.test.ts` (4) verifies session/identity switching persistence, project/task CRUD across refresh, deterministic reset, role permissions, workspace isolation, validation and version conflicts; `mock-resilience.test.ts` (4) verifies latency/abort/runtime info, request/mutation failure simulation without persistence corruption, reset clearing failures and corrupt/incompatible storage fallback; `data-mode.test.tsx` (5) verifies mode resolution, `api`-mode no-fetch boundary, query keys/retry defaults and data-mode notices; `mock-ui.test.tsx` (1) verifies the visible mock label, identity switch, reset confirmation, persisted reload state and session card updates.
+- Current checks passing: format check, lint, typecheck, **38 tests across 8 files**, production build, `npm ls --depth=0` clean (26 direct dependencies) and `npm audit --audit-level=high` reporting 0 vulnerabilities.
 - T03 contrast check against the actual CSS tokens: all text pairings meet 4.5:1 (minimum 4.77:1 light / 5.86:1 dark) and all control/focus non-text pairings meet 3:1 (minimum 4.44:1 light / 4.64:1 dark).
-- T03 headless Chrome preview check passed all 28 checks at 360/390/768/1024/1440/1920px: no horizontal overflow, light/dark tokens, immediate keyboard focus outline, dialog trap/Escape/focus restoration, toast roles/dismissal and reduced-motion behavior. Playwright E2E remains scheduled for T16.
+- T03 headless Chrome preview check passed 28/28 checks; T04 headless Chrome shell verification passed 59/59 checks at 360/390/768/1024/1440/1920px; **T05 headless Chrome verification passed 72/72 checks at the same widths**: visible `Mock`/`Mock mode` labeling with no header overlap, mock dialog fit/internal scrolling at mobile and desktop, workspace context/session card in sidebar and drawer, role switch + reload persistence, reset confirm/cancel and deterministic fixture restoration, Cedar workspace switch, zero fetch/API/non-local requests, zero HTTP errors and zero console errors. Playwright E2E remains scheduled for T16.
 - ESLint uses a flat config with type-aware `typescript-eslint` recommended rules, React Hooks and React Refresh rules, and `eslint-config-prettier` last.
 - Prettier uses no semicolons, single quotes, trailing commas, a 100-character width and LF line endings.
 - Strict TypeScript includes `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `forceConsistentCasingInFileNames`, unused checks, `verbatimModuleSyntax`, `erasableSyntaxOnly` and project references for app/tests and Vite config.

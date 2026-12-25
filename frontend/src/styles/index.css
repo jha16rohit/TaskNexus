@@ -75,6 +75,9 @@
   --duration-panel: 240ms;
   --duration-data: 320ms;
   --animate-toast-in: toast-in var(--duration-panel) var(--ease-standard);
+  --animate-page-in: page-in var(--duration-base) var(--ease-out-soft);
+  --animate-drawer-in: drawer-in var(--duration-panel) var(--ease-standard);
+  --animate-palette-in: palette-in var(--duration-base) var(--ease-out-soft);
 }
 
 [data-theme='dark'] {
@@ -142,6 +145,42 @@
   from {
     opacity: 0;
     transform: translateY(0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-1.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.99);
   }
 
   to {

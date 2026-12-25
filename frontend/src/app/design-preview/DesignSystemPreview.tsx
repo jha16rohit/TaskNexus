@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
 import type { ToastTone } from '@/components/toast-context'
+import { useTheme } from '@/hooks/useTheme'
 import { useToast } from '@/hooks/useToast'
 import {
   ButtonsSection,
@@ -13,8 +15,6 @@ import {
 } from './ComponentSections'
 import { ColorsSection, ShapeMotionSection, TypographySection } from './FoundationSections'
 
-type PreviewTheme = 'light' | 'dark'
-
 const sampleToasts: Record<ToastTone, { title: string; description: string }> = {
   info: { title: 'Heads up', description: 'This is an informational toast.' },
   success: { title: 'Changes saved', description: 'Your project settings were updated.' },
@@ -22,26 +22,10 @@ const sampleToasts: Record<ToastTone, { title: string; description: string }> = 
   danger: { title: 'Could not save changes', description: 'Check your connection and try again.' },
 }
 
-function getInitialTheme(): PreviewTheme {
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  }
-
-  return 'light'
-}
-
 export function DesignSystemPreview() {
-  const [theme, setTheme] = useState<PreviewTheme>(getInitialTheme)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const { resolvedTheme, setPreference } = useTheme()
   const { toast } = useToast()
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-
-    return () => {
-      delete document.documentElement.dataset.theme
-    }
-  }, [theme])
 
   function showSampleToast(tone: ToastTone) {
     const sample = sampleToasts[tone]
@@ -66,23 +50,29 @@ export function DesignSystemPreview() {
               Task<span className="text-accent">Nexus</span>
             </span>
             <span className="text-label text-muted">Design foundation · T03</span>
+            <Link
+              to="/overview"
+              className="rounded-sm text-label font-medium text-accent transition-[color] duration-150 hover:text-accent-hover motion-reduce:transition-none"
+            >
+              Back to app shell
+            </Link>
           </div>
 
           <div role="group" aria-label="Preview theme" className="flex items-center gap-2">
             <Button
-              variant={theme === 'light' ? 'primary' : 'secondary'}
+              variant={resolvedTheme === 'light' ? 'primary' : 'secondary'}
               size="sm"
-              aria-pressed={theme === 'light'}
-              onClick={() => setTheme('light')}
+              aria-pressed={resolvedTheme === 'light'}
+              onClick={() => setPreference('light')}
             >
               <Sun aria-hidden="true" className="size-[18px]" />
               Light
             </Button>
             <Button
-              variant={theme === 'dark' ? 'primary' : 'secondary'}
+              variant={resolvedTheme === 'dark' ? 'primary' : 'secondary'}
               size="sm"
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme('dark')}
+              aria-pressed={resolvedTheme === 'dark'}
+              onClick={() => setPreference('dark')}
             >
               <Moon aria-hidden="true" className="size-[18px]" />
               Dark
